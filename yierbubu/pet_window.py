@@ -169,6 +169,19 @@ class PetWindow(QWidget):
             sub = interact.addMenu(group)
             for sticker in grouped.get(group, []):
                 sub.addAction(sticker.label, lambda checked=False, sid=sticker.id: self.play_sticker(sid))
+        home = menu.addMenu("常驻表情")
+        pinned = bool((self.settings.home_sticker or "").strip())
+        auto = home.addAction("跟随角色自动")
+        auto.setCheckable(True)
+        auto.setChecked(not pinned)
+        auto.triggered.connect(lambda checked=False: self.set_home_sticker(""))
+        home.addSeparator()
+        current = self.home_sticker_id()
+        for sticker in self.stickers:
+            action = home.addAction(sticker.label)
+            action.setCheckable(True)
+            action.setChecked(pinned and sticker.id == current)
+            action.triggered.connect(lambda checked=False, sid=sticker.id: self.set_home_sticker(sid))
         menu.addSeparator()
         menu.addAction("隐藏桌宠" if self.isVisible() else "显示桌宠", self.toggle_visible)
         pause = menu.addAction("暂停键鼠响应")
@@ -262,7 +275,7 @@ class PetWindow(QWidget):
         painter.setCompositionMode(QPainter.CompositionMode_Source)
         painter.fillRect(self.rect(), QColor(0, 0, 0, 0))
         painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
-        pixmap = self._pixmap if self.director.sticker_id else None
+        pixmap = self._pixmap
         self._bubble_rect = paint_scene(painter, self.width(), self.height(), self._scene(), pixmap).toRect()
 
     def closeEvent(self, event):  # noqa: N802
@@ -324,8 +337,21 @@ class PetWindow(QWidget):
             elif kind == "scroll":
                 self.director.scroll(item[1], now)
 
+    def home_sticker_id(self) -> str:
+        chosen = (self.settings.home_sticker or "").strip()
+        if chosen in self.catalog:
+            return chosen
+        return "desk" if self.settings.character == "一二" else "notes"
+
+    def set_home_sticker(self, sticker_id: str) -> None:
+        self.settings.home_sticker = sticker_id
+        self._save()
+        self._movie_id = None
+        self._sync_movie()
+        self.update()
+
     def _sync_movie(self) -> None:
-        sticker_id = self.director.sticker_id
+        sticker_id = self.director.sticker_id or self.home_sticker_id()
         if sticker_id == self._movie_id:
             return
         if self._movie is not None:

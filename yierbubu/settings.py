@@ -10,6 +10,7 @@ from .paths import settings_path
 @dataclass
 class Settings:
     character: str = "一二"
+    home_sticker: str = ""
     scale: float = 1.0
     opacity: float = 1.0
     always_on_top: bool = True
@@ -26,9 +27,11 @@ class Settings:
 
     def normalized(self) -> Settings:
         character = self.character if self.character in ("一二", "布布") else "一二"
+        home_sticker = self.home_sticker if isinstance(self.home_sticker, str) else ""
         layout = self.keyboard_layout if self.keyboard_layout in LAYOUTS else "87"
         return Settings(
             character=character,
+            home_sticker=home_sticker,
             scale=min(1.5, max(0.5, float(self.scale))),
             opacity=min(1.0, max(0.2, float(self.opacity))),
             always_on_top=bool(self.always_on_top),

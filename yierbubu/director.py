@@ -36,7 +36,7 @@ class Director:
     projections: dict[str, float] = field(default_factory=dict)
     buttons: set[str] = field(default_factory=set)
     pad: tuple[float, float] = (0.55, 0.45)
-    hands: tuple[tuple[float, float], tuple[float, float]] = ((0.32, 0.62), (0.70, 0.62))
+    hands: tuple[tuple[float, float], tuple[float, float]] = ((0.40, 0.50), (0.60, 0.50))
     look: float = 0.0
     sweat: float = 0.0
     rub: float = 0.0
@@ -181,8 +181,8 @@ class Director:
         active = [by_id[key_id] for key_id in self.pressed if key_id in by_id]
         left = [key for key in active if (key.x + key.w / 2) < 0.48]
         right = [key for key in active if (key.x + key.w / 2) >= 0.48]
-        target_l = _center(left[-1]) if left else (0.30, 0.64)
-        target_r = _center(right[-1]) if right else (0.72, 0.64)
+        target_l = _center(left[-1]) if left else (0.40, 0.52)
+        target_r = _center(right[-1]) if right else (0.60, 0.52)
         blend = min(1.0, dt * 12)
         self.hands = (_lerp(self.hands[0], target_l, blend), _lerp(self.hands[1], target_r, blend))
         if active:

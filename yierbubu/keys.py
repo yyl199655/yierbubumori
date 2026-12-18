@@ -155,16 +155,16 @@ def layout_keys(name: str) -> list[KeyCap]:
 
 def scene_regions(width: int, height: int, face_pet: bool) -> dict[str, tuple[int, int, int, int]]:
     margin = max(10, int(width * 0.03))
-    keyboard = (margin, int(height * 0.50), int(width * 0.68), int(height * 0.46))
-    mouse = (int(width * 0.74), int(height * 0.58), int(width * 0.22), int(height * 0.30))
+    keyboard = (margin, int(height * 0.575), int(width * 0.68), int(height * 0.385))
+    mouse = (int(width * 0.745), int(height * 0.645), int(width * 0.21), int(height * 0.285))
     if face_pet:
         keyboard = (int(width * 0.29), keyboard[1], keyboard[2], keyboard[3])
         mouse = (margin, mouse[1], mouse[2], mouse[3])
     return {
         "keyboard": keyboard,
         "mouse": mouse,
-        "head": (int(width * 0.33), int(height * 0.05), int(width * 0.34), int(height * 0.30)),
-        "character": (int(width * 0.18), int(height * 0.02), int(width * 0.64), int(height * 0.50)),
+        "head": (int(width * 0.33), int(height * 0.02), int(width * 0.34), int(height * 0.42)),
+        "character": (int(width * 0.10), int(height * 0.010), int(width * 0.80), int(height * 0.520)),
     }
 
 

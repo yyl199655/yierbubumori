@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -13,9 +12,10 @@ from .sprites import draw_exit_sprite, draw_switch, exit_kick, exit_raw_frame
 THEMES = {
     "一二": {
         "body": "#fffdfb",
-        "ear": "#3b271f",
+        "ear": "#4a3327",
         "inner": "#ffd5e2",
-        "blush": "#ffb6c8",
+        "blush": "#ffb3c4",
+        "belly": "#4a3327",
         "nose": "#5a3a32",
         "key": "#ffd7e4",
         "side": "#f0a9c0",
@@ -23,13 +23,13 @@ THEMES = {
         "glow": QColor(255, 120, 168),
         "chair": "#f6b4c8",
         "chair_dark": "#e289a6",
-        "bow": True,
     },
     "布布": {
-        "body": "#e8b892",
-        "ear": "#c48968",
-        "inner": "#f6d2b4",
-        "blush": "#ffc48a",
+        "body": "#dcab84",
+        "ear": "#c9976f",
+        "inner": "#b9865d",
+        "blush": "#f3d6a4",
+        "belly": "#f3d6a4",
         "nose": "#6a4636",
         "key": "#eeeae4",
         "side": "#cfc7bd",
@@ -37,7 +37,6 @@ THEMES = {
         "glow": QColor(255, 255, 255),
         "chair": "#8e8a86",
         "chair_dark": "#6f6b67",
-        "bow": False,
     },
 }
 INK = QColor("#4a2c24")
@@ -71,24 +70,18 @@ class SceneState:
 
 def paint_scene(painter: QPainter, width: int, height: int, state: SceneState, sticker: QPixmap | None) -> QRectF:
     painter.setRenderHint(QPainter.Antialiasing)
+    painter.setRenderHint(QPainter.SmoothPixmapTransform)
     theme = THEMES.get(state.character, THEMES["一二"])
     regions = scene_regions(width, height, state.face_pet)
     keys = layout_keys(state.layout)
     switching = state.switch_ms >= 0 and bool(state.switch_to)
     exit_sprite = state.exit_ms >= 160
     show_sticker = sticker is not None and not sticker.isNull() and not switching and state.exit_ms < 0
-    show_vector = not exit_sprite and not (switching and state.switch_ms >= 850)
-    if show_vector:
-        _draw_chair(painter, width, height, theme, state)
-        if show_sticker:
-            _draw_sticker(painter, regions["character"], sticker, state)
-        else:
-            _draw_character(painter, width, height, theme, state)
+    if show_sticker:
+        _draw_sticker(painter, regions["character"], sticker, state)
     if exit_sprite:
         draw_exit_sprite(painter, width, height, state.exit_ms, state.character)
     _draw_keyboard(painter, regions["keyboard"], keys, theme, state)
-    if show_vector and not show_sticker:
-        _draw_arms(painter, width, height, theme, state)
     _draw_mouse(painter, regions["mouse"], theme, state)
     if switching:
         draw_switch(painter, width, height, state.switch_ms, state.character, state.switch_to)
@@ -99,108 +92,6 @@ def paint_scene(painter: QPainter, width: int, height: int, state: SceneState, s
     if raw_exit >= 10:
         _draw_exit_text(painter, width, height, min(1.0, (raw_exit - 10) / 2))
     return bubble
-
-
-def _draw_chair(painter: QPainter, width: int, height: int, theme: dict, state: SceneState) -> None:
-    slide = state.leaving * width * 0.55
-    rise = (1 - _ease(state.entrance)) * height * 0.18
-    painter.save()
-    painter.translate(slide, rise)
-    cx, cy = width * 0.50, height * 0.40
-    painter.setPen(QPen(INK, 3))
-    painter.setBrush(QColor(theme["chair"]))
-    painter.drawRoundedRect(QRectF(cx - width * 0.16, cy, width * 0.32, height * 0.16), 18, 18)
-    painter.setBrush(QColor(theme["chair_dark"]))
-    painter.drawRoundedRect(QRectF(cx - width * 0.18, cy + height * 0.10, width * 0.36, height * 0.08), 12, 12)
-    painter.restore()
-
-
-def _draw_character(painter: QPainter, width: int, height: int, theme: dict, state: SceneState) -> None:
-    slide = state.leaving * width * 0.7
-    rise = (1 - _ease(state.entrance)) * height * 0.22
-    painter.save()
-    painter.translate(slide, rise)
-    cx = width * 0.50 + state.rub_x * state.rub * 10
-    cy = height * 0.30
-    painter.translate(cx, cy + 20)
-    painter.rotate(state.rub_x * state.rub * 8)
-    painter.translate(-cx, -(cy + 20))
-    painter.setPen(QPen(INK, 3))
-    painter.setBrush(QColor(theme["body"]))
-    body = QRectF(cx - 46, cy + 18, 92, 70)
-    painter.drawRoundedRect(body, 30, 30)
-    _ear(painter, cx - 38, cy - 48, theme, bow=theme["bow"])
-    _ear(painter, cx + 22, cy - 50, theme, bow=False)
-    head = QRectF(cx - 48, cy - 46, 96, 84)
-    painter.setBrush(QColor(theme["body"]))
-    painter.drawEllipse(head)
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(QColor(theme["blush"]))
-    painter.drawEllipse(QRectF(cx - 38, cy - 4, 18, 12))
-    painter.drawEllipse(QRectF(cx + 20, cy - 4, 18, 12))
-    _eyes(painter, cx, cy - 12, state.look)
-    painter.setPen(QPen(QColor(theme["nose"]), 2.4))
-    painter.setBrush(Qt.NoBrush)
-    smile = QPainterPath()
-    smile.moveTo(cx - 8, cy + 8)
-    smile.quadTo(cx, cy + 16, cx + 8, cy + 8)
-    painter.drawPath(smile)
-    if state.sweat > 0.05:
-        _sweat(painter, cx + 42, cy - 20, state)
-    painter.restore()
-
-
-def _ear(painter: QPainter, x: float, y: float, theme: dict, bow: bool) -> None:
-    painter.setPen(QPen(INK, 3))
-    painter.setBrush(QColor(theme["ear"]))
-    painter.drawEllipse(QRectF(x, y, 28, 26))
-    painter.setBrush(QColor(theme["inner"]))
-    painter.drawEllipse(QRectF(x + 7, y + 7, 13, 12))
-    if bow:
-        painter.setBrush(QColor("#f36d92"))
-        painter.drawEllipse(QRectF(x + 16, y + 2, 12, 10))
-        painter.drawEllipse(QRectF(x + 26, y + 2, 12, 10))
-
-
-def _eyes(painter: QPainter, cx: float, cy: float, look: float) -> None:
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(INK)
-    shift = max(-4, min(4, look * 5))
-    for side in (-16, 16):
-        painter.drawEllipse(QRectF(cx + side - 5 + shift, cy, 9, 11))
-        painter.setBrush(QColor("white"))
-        painter.drawEllipse(QRectF(cx + side - 2 + shift, cy + 1, 3, 3))
-        painter.setBrush(INK)
-
-
-def _sweat(painter: QPainter, x: float, y: float, state: SceneState) -> None:
-    painter.setPen(Qt.NoPen)
-    drop = QColor(120, 190, 230, int(180 * state.sweat))
-    painter.setBrush(drop)
-    bob = math.sin(state.clock * 6) * 4
-    painter.drawEllipse(QRectF(x, y + bob, 8, 12))
-    painter.drawEllipse(QRectF(x + 12, y + 14 - bob, 6, 9))
-
-
-def _draw_arms(painter: QPainter, width: int, height: int, theme: dict, state: SceneState) -> None:
-    slide = state.leaving * width * 0.7
-    rise = (1 - _ease(state.entrance)) * height * 0.22
-    cx = width * 0.50 + state.rub_x * state.rub * 10 + slide
-    cy = height * 0.30 + rise
-    keyboard = scene_regions(width, height, state.face_pet)["keyboard"]
-    painter.setPen(QPen(INK, 3, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-    for hand, side in ((state.hands[0], -1), (state.hands[1], 1)):
-        shoulder = QPointF(cx + side * 28, cy + 36)
-        hx, hy = hand
-        if state.face_pet:
-            hx = 1 - hx
-        target = QPointF(keyboard[0] + hx * keyboard[2], keyboard[1] + hy * keyboard[3])
-        path = QPainterPath(shoulder)
-        path.quadTo(QPointF((shoulder.x() + target.x()) / 2, max(shoulder.y(), target.y()) + 16), target)
-        painter.setBrush(Qt.NoBrush)
-        painter.drawPath(path)
-        painter.setBrush(QColor(theme["body"]))
-        painter.drawEllipse(target, 12, 11)
 
 
 def _draw_sticker(painter: QPainter, area: tuple[int, int, int, int], pixmap: QPixmap, state: SceneState) -> None:
