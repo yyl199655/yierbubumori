@@ -1,0 +1,12 @@
+[project]
+name = "yierbubumori"
+version = "0.1.0"
+description = "Python desktop pet of 一二 and 布布, with global keyboard and mouse sync."
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.7", "pynput>=1.7"]
+
+[project.scripts]
+yierbubumori = "yierbubu.app:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

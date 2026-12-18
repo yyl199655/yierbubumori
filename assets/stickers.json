@@ -1,0 +1,85 @@
+{
+  "source": "Meowdoku_bubuyier/资源/表情包 中先引入的 10 张。继续加表情时复制 GIF 到 assets/stickers/，并在这里追加一条。",
+  "stickers": [
+    {
+      "id": "feast",
+      "file": "feast.gif",
+      "label": "吃饭",
+      "group": "吃点啥",
+      "tags": ["short"],
+      "duration_ms": 1980
+    },
+    {
+      "id": "noodles",
+      "file": "noodles.gif",
+      "label": "吃面",
+      "group": "吃点啥",
+      "tags": ["short"],
+      "duration_ms": 2200
+    },
+    {
+      "id": "tea",
+      "file": "tea.gif",
+      "label": "珍珠奶茶",
+      "group": "喝点啥",
+      "tags": ["short"],
+      "duration_ms": 800
+    },
+    {
+      "id": "desk",
+      "file": "desk.gif",
+      "label": "工位发呆",
+      "group": "做点啥",
+      "tags": ["short"],
+      "duration_ms": 400
+    },
+    {
+      "id": "notes",
+      "file": "notes.gif",
+      "label": "记下来",
+      "group": "做点啥",
+      "tags": ["short"],
+      "duration_ms": 880
+    },
+    {
+      "id": "phone",
+      "file": "phone.gif",
+      "label": "玩手机",
+      "group": "做点啥",
+      "tags": ["long"],
+      "duration_ms": 3240
+    },
+    {
+      "id": "read",
+      "file": "read.gif",
+      "label": "看书",
+      "group": "做点啥",
+      "tags": ["long"],
+      "duration_ms": 3240
+    },
+    {
+      "id": "hug",
+      "file": "hug.gif",
+      "label": "贴贴",
+      "group": "做点啥",
+      "tags": ["short"],
+      "duration_ms": 1280
+    },
+    {
+      "id": "drum",
+      "file": "drum.gif",
+      "label": "敲鼓",
+      "group": "做点啥",
+      "tags": ["short"],
+      "duration_ms": 1440
+    },
+    {
+      "id": "rest",
+      "file": "rest.gif",
+      "label": "休息",
+      "group": "做点啥",
+      "tags": ["sleep"],
+      "duration_ms": 2700
+    }
+  ]
+}
