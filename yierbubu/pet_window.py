@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import sys
 import time
 from datetime import datetime
 
@@ -85,6 +87,7 @@ class PetWindow(QWidget):
         super().showEvent(event)
         if not self._press:
             self._place_initial()
+        QTimer.singleShot(0, self._keep_visible_on_deactivate)
 
     def toggle_visible(self) -> None:
         self.hide() if self.isVisible() else self.show()
@@ -461,10 +464,35 @@ class PetWindow(QWidget):
         if self.settings.click_through:
             flags |= Qt.WindowTransparentForInput
         visible = self.isVisible()
+        position = self.pos()
         self.setWindowFlags(flags)
         self._apply_opacity()
+        self.move(position)
+        self._clamp()
         if visible:
             self.show()
+            self._keep_visible_on_deactivate()
+
+    def _keep_visible_on_deactivate(self) -> None:
+        """macOS 给 Qt.Tool 建的是 NSPanel，默认 hidesOnDeactivate=1，
+        一切走焦点窗口就被系统隐藏（表现为点别的应用桌宠就消失）。"""
+        if sys.platform != "darwin":
+            return
+        handle = self.windowHandle()
+        if handle is None:
+            return
+        try:
+            import objc
+
+            native = objc.objc_object(c_void_p=handle.winId()).window()
+            if native is None:
+                return
+            native.setHidesOnDeactivate_(False)
+            if os.environ.get("YIERBUBU_DEBUG"):
+                print("native:", native.className(), "hidesOnDeactivate:", native.hidesOnDeactivate())
+        except Exception as error:  # pragma: no cover - 仅 macOS 原生兜底
+            if os.environ.get("YIERBUBU_DEBUG"):
+                print("native patch failed:", error)
 
     def _apply_opacity(self) -> None:
         opacity = self.settings.opacity
