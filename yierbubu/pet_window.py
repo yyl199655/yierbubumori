@@ -20,8 +20,8 @@ from .sprites import EXIT_MS, SWITCH_MS
 from .stickers import Sticker, by_id, with_tag
 
 
-BASE_W = 680
-BASE_H = 460
+BASE_W = 280
+BASE_H = 310
 
 
 class PetWindow(QWidget):
@@ -119,10 +119,6 @@ class PetWindow(QWidget):
         self._apply_flags()
         self._say("鼠标穿透已开启，用托盘可以关。" if enabled else "鼠标穿透已关闭。")
 
-    def set_projection(self, enabled: bool) -> None:
-        self.settings.key_projection = bool(enabled)
-        self._save()
-
     def reset_position(self) -> None:
         self.settings.x = None
         self.settings.y = None
@@ -195,10 +191,6 @@ class PetWindow(QWidget):
         through.setCheckable(True)
         through.setChecked(self.settings.click_through)
         through.triggered.connect(self.set_click_through)
-        projection = menu.addAction("按键投影")
-        projection.setCheckable(True)
-        projection.setChecked(self.settings.key_projection)
-        projection.triggered.connect(self.set_projection)
         menu.addAction("重置位置", self.reset_position)
         menu.addSeparator()
         menu.addAction("退出", self.begin_exit)

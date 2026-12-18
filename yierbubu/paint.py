@@ -81,8 +81,12 @@ def paint_scene(painter: QPainter, width: int, height: int, state: SceneState, s
         _draw_sticker(painter, regions["character"], sticker, state)
     if exit_sprite:
         draw_exit_sprite(painter, width, height, state.exit_ms, state.character)
-    _draw_keyboard(painter, regions["keyboard"], keys, theme, state)
-    _draw_mouse(painter, regions["mouse"], theme, state)
+    keyboard = regions["keyboard"]
+    if keyboard[2] > 0 and keyboard[3] > 0:
+        _draw_keyboard(painter, keyboard, keys, theme, state)
+    mouse = regions["mouse"]
+    if mouse[2] > 0 and mouse[3] > 0:
+        _draw_mouse(painter, mouse, theme, state)
     if switching:
         draw_switch(painter, width, height, state.switch_ms, state.character, state.switch_to)
     bubble = QRectF()
@@ -201,21 +205,24 @@ def _draw_bubble(painter: QPainter, width: int, height: int, text: str) -> QRect
     painter.setFont(QFont("PingFang SC", 11))
     metrics = painter.fontMetrics()
     pad = 12
+    limit = max(60, width - 24 - pad * 2)
+    body = metrics.elidedText(text, Qt.ElideRight, int(limit))
     text_w = min(metrics.horizontalAdvance(text) + pad * 2, width - 24)
     rect = QRectF((width - text_w) / 2, 8, text_w, 32)
     painter.setPen(QPen(INK, 1.5))
     painter.setBrush(QColor(255, 250, 245, 235))
     painter.drawRoundedRect(rect, 12, 12)
     painter.setPen(INK)
-    painter.drawText(rect, Qt.AlignCenter, text)
+    painter.drawText(rect, Qt.AlignCenter, body)
     return rect
 
 
 def _draw_exit_text(painter: QPainter, width: int, height: int, leaving: float) -> None:
     painter.setOpacity(min(1.0, leaving * 1.4))
     painter.setPen(QPen(INK, 3))
-    painter.setFont(QFont("PingFang SC", 28))
-    painter.drawText(QRectF(0, height * 0.34, width, 48), Qt.AlignCenter, "下班")
+    size = max(16, int(width * 0.10))
+    painter.setFont(QFont("PingFang SC", size))
+    painter.drawText(QRectF(0, height * 0.01, width, size * 1.6), Qt.AlignCenter, "下班")
     painter.setOpacity(1)
 
 

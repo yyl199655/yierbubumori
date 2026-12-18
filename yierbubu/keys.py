@@ -154,17 +154,14 @@ def layout_keys(name: str) -> list[KeyCap]:
 
 
 def scene_regions(width: int, height: int, face_pet: bool) -> dict[str, tuple[int, int, int, int]]:
-    margin = max(10, int(width * 0.03))
-    keyboard = (margin, int(height * 0.575), int(width * 0.68), int(height * 0.385))
-    mouse = (int(width * 0.745), int(height * 0.645), int(width * 0.21), int(height * 0.285))
-    if face_pet:
-        keyboard = (int(width * 0.29), keyboard[1], keyboard[2], keyboard[3])
-        mouse = (margin, mouse[1], mouse[2], mouse[3])
+    """桌宠只保留角色：键盘与鼠标垫返回空区域，绘制和点击都会跳过。"""
+    margin = max(6, int(width * 0.03))
+    top = int(height * 0.16)  # 给气泡留位置
     return {
-        "keyboard": keyboard,
-        "mouse": mouse,
-        "head": (int(width * 0.33), int(height * 0.02), int(width * 0.34), int(height * 0.42)),
-        "character": (int(width * 0.10), int(height * 0.010), int(width * 0.80), int(height * 0.520)),
+        "keyboard": (0, 0, 0, 0),
+        "mouse": (0, 0, 0, 0),
+        "head": (int(width * 0.25), int(height * 0.16), int(width * 0.50), int(height * 0.55)),
+        "character": (margin, top, width - margin * 2, height - top - margin),
     }
 
 

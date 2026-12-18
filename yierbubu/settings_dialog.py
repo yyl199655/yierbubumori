@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from .keys import LAYOUTS
 from .settings import Settings
 
 
@@ -27,10 +26,6 @@ class SettingsDialog(QDialog):
         self.character.addItems(["一二", "布布"])
         self.character.setCurrentText(settings.character)
 
-        self.layout_box = QComboBox()
-        self.layout_box.addItems(list(LAYOUTS))
-        self.layout_box.setCurrentText(settings.keyboard_layout)
-
         self.scale = QSlider(Qt.Horizontal)
         self.scale.setRange(50, 150)
         self.scale.setValue(int(settings.scale * 100))
@@ -41,10 +36,6 @@ class SettingsDialog(QDialog):
 
         self.top = QCheckBox("始终置顶")
         self.top.setChecked(settings.always_on_top)
-        self.projection = QCheckBox("按键投影")
-        self.projection.setChecked(settings.key_projection)
-        self.face = QCheckBox("键鼠反向，朝向角色")
-        self.face.setChecked(settings.face_pet)
         self.rest = QCheckBox("到时间就提醒休息")
         self.rest.setChecked(settings.rest_enabled)
         self.minutes = QSpinBox()
@@ -56,12 +47,9 @@ class SettingsDialog(QDialog):
 
         form = QFormLayout()
         form.addRow("角色", self.character)
-        form.addRow("键盘布局", self.layout_box)
         form.addRow("大小", self.scale)
         form.addRow("透明度", self.opacity)
         form.addRow("", self.top)
-        form.addRow("", self.projection)
-        form.addRow("", self.face)
         form.addRow("", self.rest)
         form.addRow("提醒间隔", self.minutes)
         form.addRow("", self.autostart)
@@ -80,12 +68,13 @@ class SettingsDialog(QDialog):
             scale=self.scale.value() / 100,
             opacity=self.opacity.value() / 100,
             always_on_top=self.top.isChecked(),
-            key_projection=self.projection.isChecked(),
-            face_pet=self.face.isChecked(),
-            keyboard_layout=self.layout_box.currentText(),
+            key_projection=current.key_projection,
+            face_pet=current.face_pet,
+            keyboard_layout=current.keyboard_layout,
             rest_enabled=self.rest.isChecked(),
             rest_minutes=self.minutes.value(),
             autostart=self.autostart.isChecked(),
+            home_sticker=current.home_sticker,
             paused=current.paused,
             click_through=current.click_through,
             x=current.x,
